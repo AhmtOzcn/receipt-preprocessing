@@ -8,7 +8,7 @@ Telefonla çekilmiş market fişlerini OCR'a (optik karakter tanıma) hazır, te
 
 ## Yöntem
 
-Tüm adımlar `notebooks/fis_on_isleme.ipynb` içinde, açıklamaları ve gözlemleriyle birlikte yer alır.
+Tüm adımlar `notebooks/fis_on_isleme.ipynb` içinde, sırayla 14 kod hücresi olarak yer alır.
 
 1. **Okuma ve hazırlık:** Görüntü gri tonlamaya çevrilir, en uzun kenar 1600 piksele indirilir.
 2. **Global eşikleme:** Binary (127), Otsu ve Triangle karşılaştırılır.
@@ -21,8 +21,8 @@ Tüm adımlar `notebooks/fis_on_isleme.ipynb` içinde, açıklamaları ve gözle
 
 ## Veri
 
-Telefonla çekilmiş 4 market fişi (2 A101, 2 BİM). Fişler kahverengi kumaş üzerinde, bir kısmı buruşuk ve katlanmış.
-Fotoğraflar kişisel bilgi içerebileceği için repoya yüklenmemiştir; notebook'u çalıştırmak için `data/` klasörüne konmaları gerekir.
+Telefonla çekilmiş 4 market fişi (2 A101, 2 BİM), `data/` klasöründe (`fis1.jpg`-`fis4.jpg`). Fişler kahverengi kumaş üzerinde, bir kısmı buruşuk ve katlanmış.
+Kart numarası, provizyon, onay ve referans numarası gibi kişisel bilgi içeren satırlar, fotoğraflar repoya yüklenmeden önce bulanıklaştırılmıştır.
 
 ## Sonuçlar
 
@@ -30,32 +30,33 @@ Fotoğraflar kişisel bilgi içerebileceği için repoya yüklenmemiştir; noteb
 
 | Fiş | Otsu | Triangle |
 |---|---|---|
-| fis1 | 156 | 177 |
-| fis2 | 164 | 202 |
-| fis3 | 158 | 187 |
-| fis4 | 165 | 196 |
+| fis1 | 155 | 176 |
+| fis2 | 164 | 198 |
+| fis3 | 157 | 185 |
+| fis4 | 164 | 196 |
 
 **Morfolojik işlemlerden sonra küçük parça sayısı** (5 pikselden küçük beyaz parçalar; gürültü ya da kopmuş harf parçası, az olan daha iyi):
 
 | Fiş | Maske sonrası | Açma | Kapama | Genişletme |
 |---|---|---|---|---|
-| fis1 | 97 | 165 | 73 | 17 |
-| fis2 | 20 | 48 | 12 | 3 |
-| fis3 | 149 | 169 | 132 | 44 |
-| fis4 | 36 | 46 | 27 | 9 |
+| fis1 | 98 | 159 | 77 | 16 |
+| fis2 | 24 | 43 | 16 | 5 |
+| fis3 | 156 | 156 | 140 | 39 |
+| fis4 | 36 | 45 | 27 | 8 |
 
 ## Bulgular
 
 1. **Otsu yazıyı değil kağıdı buluyor.** Histogramda iki tepe var: arka plan (~100) ve kağıt (~220). Yazı pikselleri kendi tepesini oluşturamayacak kadar az olduğu için global yöntemler fişi arka plandan ayırıyor.
-2. **Triangle kırışıkları yazı sanıyor.** Eşiği yüksek seçtiği için (177-202) buruşuk fişlerde kırışık gölgeleri beyaz leke olarak kalıyor.
+2. **Triangle kırışıkları yazı sanıyor.** Eşiği yüksek seçtiği için (176-198) buruşuk fişlerde kırışık gölgeleri beyaz leke olarak kalıyor.
 3. **Adaptif eşikleme kağıt üzerinde en temiz sonucu veriyor** ama dokulu arka planı yoğun gürültüye dönüştürüyor.
 4. **Global eşiklemenin "hatası" bir araca dönüştü.** Kağıdı bulma özelliği, büyük kernelli morfolojik işlemlerle birlikte kağıt maskesi olarak kullanıldı ve arka plan gürültüsü tamamen silindi.
-5. **Açma, ince fiş yazısında beklenenin tersine çalışıyor.** Harfleri parçaladığı için küçük parça sayısını artırıyor. Kapama ise kopuk harfleri birleştirip yazıyı kalınlaştırmadan düzeltiyor. Genişletme parça sayısını en çok azaltıyor ama harfleri birbirine yapıştırma riski taşıyor.
+5. **Açma, ince fiş yazısında beklenenin tersine çalışıyor.** Harfleri parçaladığı için küçük parça sayısını 4 fişin 3'ünde artırıyor, birinde değiştirmiyor. Kapama ise kopuk harfleri birleştirip yazıyı kalınlaştırmadan düzeltiyor. Genişletme parça sayısını en çok azaltıyor ama harfleri birbirine yapıştırma riski taşıyor.
 
 ## Sınırlamalar
 
 - Veri seti 4 fişten oluşuyor; gölgeli ya da çok farklı arka planlı fişler denenmedi.
 - Başarı, OCR ile okunan karakter sayısı yerine küçük parça sayısı ve görsel karşılaştırma ile değerlendirildi.
+- Bulanıklaştırılan satırlardaki yazı işlenemediği için o bölgeler sonuçlara katkı vermiyor.
 
 ## Kurulum ve çalıştırma
 
@@ -64,7 +65,7 @@ pip install -r requirements.txt
 jupyter notebook
 ```
 
-Fiş fotoğraflarını `data/` klasörüne koyup `notebooks/fis_on_isleme.ipynb` dosyasını baştan sona çalıştırın.
+Fotoğraflar `data/` klasöründe hazır; `notebooks/fis_on_isleme.ipynb` dosyasını açıp baştan sona çalıştırmanız yeterli. Kendi fişlerinizi denemek için `data/` klasörüne `.jpg` ya da `.png` olarak ekleyebilirsiniz.
 
 ## Geliştirici
 
